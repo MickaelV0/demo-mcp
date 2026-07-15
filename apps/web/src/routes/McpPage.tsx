@@ -1,7 +1,9 @@
 export function McpPage() {
   const origin =
-    typeof window !== "undefined" ? window.location.origin : "http://localhost:8787";
-  const mcpUrl = `${import.meta.env.VITE_API_URL || origin.replace("5173", "8787")}/mcp`;
+    typeof window !== "undefined" ? window.location.origin : "https://demo-mcp.roxabi.dev";
+  // Same-origin in prod (Worker assets). Dev: Vite proxies /mcp → API.
+  const apiBase = (import.meta.env.VITE_API_URL as string | undefined) || origin;
+  const mcpUrl = `${apiBase.replace(/\/$/, "")}/mcp`;
 
   return (
     <div>

@@ -45,7 +45,7 @@ export type LinkItem = {
 
 export const api = {
   search: (q: string) =>
-    request<{ results: unknown[]; vector: boolean }>(
+    request<{ results: unknown[]; vector: boolean; count: number; q: string }>(
       `/api/search?q=${encodeURIComponent(q)}`,
     ),
   listNotes: () => request<{ notes: Note[] }>("/api/notes"),

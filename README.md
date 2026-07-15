@@ -88,18 +88,30 @@ claude mcp add demo-mcp --url http://127.0.0.1:8787/mcp
 | GET | `/api/tags` | — |
 | POST | `/mcp` | tools write → same buckets |
 
-## Production (Cloudflare)
+## Production
 
-1. Create D1: `wrangler d1 create demo-mcp` → set `database_id` in `apps/api/wrangler.toml`
-2. Optional embeddings:
-   - `wrangler vectorize create demo-mcp --dimensions=768 --metric=cosine`
-   - Uncomment `[[vectorize]]` + `[ai]` in `wrangler.toml`
-3. `cd apps/api && wrangler deploy`
-4. Deploy `apps/web` to CF Pages (`bun run build` → `dist/`), set `VITE_API_URL` to the Worker URL
+**URL:** https://demo-mcp.roxabi.dev  
+(same origin: SPA + `/api/*` + `POST /mcp`)
+
+Deploy (from a machine with CF Roxabi credentials in the shell — **never commit `.env`**):
+
+```bash
+# credentials via Vaultwarden / wrangler OAuth — not files in this repo
+export CLOUDFLARE_ACCOUNT_ID=b5e90be971920ce406f7b679c4f1cd33
+
+bun install
+# relative API paths (empty VITE_API_URL) — no .env file
+bun --filter @demo-mcp/web build
+bunx wrangler d1 migrations apply demo-mcp --remote --config apps/api/wrangler.toml
+bunx wrangler deploy --config apps/api/wrangler.toml
+```
+
+Optional embeddings: create Vectorize index, uncomment `[[vectorize]]` in `apps/api/wrangler.toml`, redeploy.
 
 ## Design notes
 
 - **No auth** — open write for talk/demo; IP rate limits only.
+- **No `.env` in repo** — public config in `wrangler.toml` `[vars]`; CF secrets only if needed later (none today).
 - **OKF only** for notes — invalid frontmatter → 400.
 - **Double surface** — web curation + MCP action, one Hono API.
 - Context: Silex talk *MCP, plugins & second cerveau*.

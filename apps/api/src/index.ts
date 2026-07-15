@@ -29,14 +29,17 @@ app.use("*", async (c, next) => {
   await next();
 });
 
-app.get("/", (c) =>
+// SPA is served by [assets] for `/` and client routes.
+// API surface stays under /api, /mcp, /health (run_worker_first).
+app.get("/api", (c) =>
   c.json({
     name: "demo-mcp",
     version: c.env.APP_RELEASE || "0.1.0",
+    public_url: "https://demo-mcp.roxabi.dev",
     surfaces: {
+      web: "https://demo-mcp.roxabi.dev/",
       rest: "/api/*",
       mcp: "POST /mcp",
-      web: "separate Pages app",
     },
     rules: {
       auth: "none",

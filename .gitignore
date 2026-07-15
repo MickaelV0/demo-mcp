@@ -4,9 +4,12 @@ dist/
 .dev.vars
 *.local
 .DS_Store
+# Never commit secrets or local env files
 .env
 .env.*
-!.env.example
+.envrc
+*.pem
+*.key
 coverage/
 .turbo/
 *.tsbuildinfo
