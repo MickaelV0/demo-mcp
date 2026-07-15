@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "demo-mcp": {
+      "url": "https://demo-mcp-api.<your-subdomain>.workers.dev/mcp"
+    }
+  }
+}

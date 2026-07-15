@@ -1,0 +1,17 @@
+{
+  "name": "demo-mcp",
+  "private": true,
+  "license": "MIT",
+  "packageManager": "bun@1.3.14",
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev:api": "bun --filter @demo-mcp/api dev",
+    "dev:web": "bun --filter @demo-mcp/web dev",
+    "typecheck": "bun run --filter '@demo-mcp/*' typecheck",
+    "test": "bun run --filter '@demo-mcp/*' test",
+    "db:migrate:local": "bun --filter @demo-mcp/api db:migrate:local"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

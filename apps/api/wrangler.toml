@@ -1,0 +1,27 @@
+name = "demo-mcp-api"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+[vars]
+APP_RELEASE = "0.1.0"
+# Embedding model for Workers AI (used when AI binding available)
+EMBED_MODEL = "@cf/baai/bge-base-en-v1.5"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "demo-mcp"
+database_id = "local-demo-mcp"
+migrations_dir = "migrations"
+
+# Uncomment after: wrangler vectorize create demo-mcp --dimensions=768 --metric=cosine
+# [[vectorize]]
+# binding = "VECTORIZE"
+# index_name = "demo-mcp"
+
+# Uncomment for production embeddings
+# [ai]
+# binding = "AI"
+
+[observability]
+enabled = true
