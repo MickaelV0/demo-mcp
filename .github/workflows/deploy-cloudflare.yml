@@ -1,0 +1,17 @@
+name: Deploy (Cloudflare)
+
+# Cloudflare Pages / Workers Builds are git-connected — this workflow documents
+# the standard Roxabi pattern; production deploys happen on merge to main/staging.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  note:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "Deploy via Cloudflare dashboard git integration (Pages or Workers Builds)."
+          echo "See deploy.platform: cloudflare in .claude/stack.yml and /ci-setup cookbook."
