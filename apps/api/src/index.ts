@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import type { Env, Variables } from "./env";
+import { requireApiKey } from "./middleware/auth";
 import { clientIpFromRequest } from "./middleware/rate-limit";
 import { notesRoutes } from "./routes/notes";
 import { linksRoutes } from "./routes/links";
@@ -15,7 +16,7 @@ app.use(
   cors({
     origin: "*",
     allowMethods: ["GET", "POST", "PUT", "PATCH", "OPTIONS"],
-    allowHeaders: ["Content-Type", "Accept"],
+    allowHeaders: ["Content-Type", "Accept", "Authorization", "X-API-Key"],
     exposeHeaders: [
       "Retry-After",
       "X-RateLimit-Remaining",
@@ -29,8 +30,21 @@ app.use("*", async (c, next) => {
   await next();
 });
 
-// SPA is served by [assets] for `/` and client routes.
-// API surface stays under /api, /mcp, /health (run_worker_first).
+// Public health (no secrets)
+app.get("/health", (c) =>
+  c.json({
+    ok: true,
+    auth: c.env.API_KEY ? "api_key" : "not_configured",
+  }),
+);
+
+// Everything under /api and /mcp requires API key (POC private mode)
+app.use("/api/*", requireApiKey());
+app.use("/api", requireApiKey());
+app.use("/mcp", requireApiKey());
+app.use("/mcp/*", requireApiKey());
+app.use("/.well-known/*", requireApiKey());
+
 app.get("/api", (c) =>
   c.json({
     name: "demo-mcp",
@@ -42,15 +56,13 @@ app.get("/api", (c) =>
       mcp: "POST /mcp",
     },
     rules: {
-      auth: "none",
-      write: "public — OKF markdown notes or http(s) links only",
+      auth: "api_key",
+      write: "OKF markdown notes or http(s) links only",
       rate_limit: "3 add/min + 3 mod/min per IP",
       summary: "human-provided only",
     },
   }),
 );
-
-app.get("/health", (c) => c.json({ ok: true }));
 
 app.route("/api/notes", notesRoutes);
 app.route("/api/links", linksRoutes);
@@ -73,20 +85,23 @@ app.post("/mcp", async (c) => {
   }
   const result = await handleMcpRpc(
     c.env,
-    body as { method: string; params?: Record<string, unknown>; id?: string | number | null },
+    body as {
+      method: string;
+      params?: Record<string, unknown>;
+      id?: string | number | null;
+    },
     c.get("clientIp"),
   );
   return c.json(result);
 });
 
-// MCP discovery helpers
 app.get("/mcp", (c) =>
   c.json({
     name: "demo-mcp",
     transport: "http-jsonrpc",
     endpoint: "POST /mcp",
+    auth: "Authorization: Bearer <API_KEY> or X-API-Key",
     tools: 10,
-    note: "Send JSON-RPC initialize / tools/list / tools/call",
   }),
 );
 
@@ -96,6 +111,9 @@ app.get("/.well-known/mcp.json", (c) =>
       "demo-mcp": {
         url: new URL("/mcp", c.req.url).toString(),
         transport: "http",
+        headers: {
+          Authorization: "Bearer <API_KEY>",
+        },
       },
     },
   }),

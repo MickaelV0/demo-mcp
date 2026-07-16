@@ -1,17 +1,39 @@
 const API_BASE = import.meta.env.VITE_API_URL ?? "";
+const KEY_STORAGE = "demo-mcp-api-key";
+
+export function getApiKey(): string {
+  try {
+    return sessionStorage.getItem(KEY_STORAGE) || "";
+  } catch {
+    return "";
+  }
+}
+
+export function setApiKey(key: string): void {
+  sessionStorage.setItem(KEY_STORAGE, key.trim());
+}
+
+export function clearApiKey(): void {
+  sessionStorage.removeItem(KEY_STORAGE);
+}
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const key = getApiKey();
   const res = await fetch(`${API_BASE}${path}`, {
     ...init,
     headers: {
       ...(init?.body ? { "Content-Type": "application/json" } : {}),
+      ...(key ? { Authorization: `Bearer ${key}` } : {}),
       ...init?.headers,
     },
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const err = new Error(
-      (data as { error?: string }).error || res.statusText || "request failed",
+      (data as { error?: string; message?: string }).message ||
+        (data as { error?: string }).error ||
+        res.statusText ||
+        "request failed",
     ) as Error & { status: number; body: unknown };
     err.status = res.status;
     err.body = data;
@@ -44,6 +66,8 @@ export type LinkItem = {
 };
 
 export const api = {
+  /** Cheap probe with current key */
+  probe: () => request<{ name: string }>("/api"),
   search: (q: string) =>
     request<{ results: unknown[]; vector: boolean; count: number; q: string }>(
       `/api/search?q=${encodeURIComponent(q)}`,

@@ -9,6 +9,7 @@ import {
   Link,
   Outlet,
 } from "@tanstack/react-router";
+import { AuthGate } from "./components/AuthGate";
 import { HomePage } from "./routes/HomePage";
 import { NotesPage } from "./routes/NotesPage";
 import { NoteDetailPage } from "./routes/NoteDetailPage";
@@ -36,11 +37,12 @@ function Shell() {
         </nav>
       </header>
       <main>
-        <Outlet />
+        <AuthGate>
+          <Outlet />
+        </AuthGate>
       </main>
       <footer className="foot">
-        Public shared memory · OKF markdown + links · no auth · 3 add + 3 mod /
-        min / IP
+        Private POC · API key auth · OKF + links · 3 add + 3 mod / min / IP
       </footer>
     </div>
   );

@@ -15,9 +15,9 @@ export function HomePage() {
 
   return (
     <div>
-      <h1>Shared public memory</h1>
+      <h1>Shared memory (private POC)</h1>
       <p className="lead">
-        Anyone can read and write. Notes are{" "}
+        API-key protected. Notes are{" "}
         <strong>Open Knowledge Format (OKF)</strong> markdown. Links are URLs
         with optional <em>human</em> summaries. Same brain via web + MCP.
       </p>

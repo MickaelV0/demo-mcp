@@ -1,8 +1,9 @@
 # demo-mcp
 
-Public **shared memory** for the Silex talk *MCP + second cerveau*: anyone can contribute **OKF markdown notes** and **links** (optional human summary). Same brain via **web UI** and **MCP** (read + write).
+Private **shared memory** POC for the Silex talk *MCP + second cerveau*: **OKF markdown notes** + **links** (optional human summary). Same brain via **web UI** and **MCP** (read + write).
 
-> No authentication. Rate limit: **3 adds / min** and **3 modifications / min** per IP.
+> **Auth:** shared API key (`Authorization: Bearer …` or `X-API-Key`).  
+> Rate limit: **3 adds / min** and **3 modifications / min** per IP.
 
 ## What you can share
 
@@ -93,25 +94,27 @@ claude mcp add demo-mcp --url http://127.0.0.1:8787/mcp
 **URL:** https://demo-mcp.roxabi.dev  
 (same origin: SPA + `/api/*` + `POST /mcp`)
 
-Deploy (from a machine with CF Roxabi credentials in the shell — **never commit `.env`**):
+Deploy (CF credentials in shell only — **never commit `.env`**):
 
 ```bash
-# credentials via Vaultwarden / wrangler OAuth — not files in this repo
 export CLOUDFLARE_ACCOUNT_ID=b5e90be971920ce406f7b679c4f1cd33
 
 bun install
-# relative API paths (empty VITE_API_URL) — no .env file
 bun --filter @demo-mcp/web build
 bunx wrangler d1 migrations apply demo-mcp --remote --config apps/api/wrangler.toml
+# set once (or rotate): do NOT put this in the repo
+printf '%s' "$DEMO_MCP_API_KEY" | bunx wrangler secret put API_KEY --config apps/api/wrangler.toml
 bunx wrangler deploy --config apps/api/wrangler.toml
 ```
+
+Public without key: `GET /health` only. All `/api/*` and `/mcp` need the key.
 
 Optional embeddings: create Vectorize index, uncomment `[[vectorize]]` in `apps/api/wrangler.toml`, redeploy.
 
 ## Design notes
 
-- **No auth** — open write for talk/demo; IP rate limits only.
-- **No `.env` in repo** — public config in `wrangler.toml` `[vars]`; CF secrets only if needed later (none today).
+- **POC auth** — one shared API key (Worker secret `API_KEY`), not full user accounts.
+- **No `.env` in repo** — `wrangler.toml` `[vars]` for public config; secrets via `wrangler secret put`.
 - **OKF only** for notes — invalid frontmatter → 400.
 - **Double surface** — web curation + MCP action, one Hono API.
 - Context: Silex talk *MCP, plugins & second cerveau*.
