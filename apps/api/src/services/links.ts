@@ -1,4 +1,4 @@
-import type { CreateLinkInput } from "@demo-mcp/shared";
+import { clampListLimit, type CreateLinkInput } from "@demo-mcp/shared";
 import { newId } from "./id";
 import { setLinkTags, tagsForLink } from "./tags";
 import type { Env } from "../env";
@@ -32,7 +32,7 @@ export async function listLinks(
   db: D1Database,
   opts: { needs_summary?: boolean; tag?: string; limit?: number } = {},
 ) {
-  const limit = opts.limit ?? 50;
+  const limit = clampListLimit(opts.limit);
   let sql = `SELECT l.* FROM links l`;
   const binds: unknown[] = [];
   const where: string[] = [];

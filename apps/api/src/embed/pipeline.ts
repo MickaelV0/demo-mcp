@@ -31,7 +31,7 @@ export async function embedNote(env: Env, noteId: string): Promise<void> {
   if (!env.AI || !env.VECTORIZE) return;
 
   const row = await env.DB.prepare(
-    "SELECT id, title, description, body_md, type, content_hash FROM notes WHERE id = ?",
+    "SELECT id, title, description, body_md, type, content_hash, chunk_count FROM notes WHERE id = ?",
   )
     .bind(noteId)
     .first<{
@@ -41,18 +41,28 @@ export async function embedNote(env: Env, noteId: string): Promise<void> {
       body_md: string;
       type: string;
       content_hash: string;
+      chunk_count: number | null;
     }>();
   if (!row) return;
 
   const prefix = [row.title, row.description].filter(Boolean).join("\n");
   const chunks = chunkText(`${prefix}\n\n${row.body_md}`);
 
-  // delete old vectors for this note (best-effort by id prefix pattern)
-  const ids = chunks.map((_, i) => `note:${noteId}:${i}`);
-  try {
-    await env.VECTORIZE.deleteByIds(ids);
-  } catch {
-    /* ok */
+  // Delete the FULL previous id range, not just the new one: a note that
+  // shrank (N chunks -> M) would otherwise leave note:<id>:M..N-1 orphaned in
+  // Vectorize, where they keep matching in search. chunk_count holds the last
+  // written high-water mark (0 for notes predating the 0002 migration).
+  const staleCount = Math.max(row.chunk_count ?? 0, chunks.length);
+  if (staleCount > 0) {
+    const ids = Array.from(
+      { length: staleCount },
+      (_, i) => `note:${noteId}:${i}`,
+    );
+    try {
+      await env.VECTORIZE.deleteByIds(ids);
+    } catch {
+      /* ok */
+    }
   }
 
   const vectors = [];
@@ -75,10 +85,12 @@ export async function embedNote(env: Env, noteId: string): Promise<void> {
     await env.VECTORIZE.upsert(vectors);
   }
 
+  // Record chunks.length (not vectors.length): it is the id high-water mark we
+  // must be able to clear on the next re-embed, even if a chunk failed to embed.
   await env.DB.prepare(
-    "UPDATE notes SET embedded_at = ?, last_embedded_hash = ? WHERE id = ?",
+    "UPDATE notes SET embedded_at = ?, last_embedded_hash = ?, chunk_count = ? WHERE id = ?",
   )
-    .bind(new Date().toISOString(), row.content_hash, noteId)
+    .bind(new Date().toISOString(), row.content_hash, chunks.length, noteId)
     .run();
 }
 

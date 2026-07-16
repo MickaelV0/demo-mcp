@@ -47,6 +47,9 @@ See [`plugins/demo-mcp/README.md`](plugins/demo-mcp/README.md).
 ```bash
 bun install
 
+# Local API key — without it every /api/* and /mcp call returns 503
+cp apps/api/.dev.vars.example apps/api/.dev.vars
+
 # API (D1 local)
 bun run dev:api
 # → http://127.0.0.1:8787
@@ -62,10 +65,14 @@ Apply local D1 migrations (first run / after schema change):
 bun run db:migrate:local
 ```
 
+> Examples below use the `.dev.vars.example` key (`dev-local-key`). Every
+> `/api/*` and `/mcp` call needs it — `Authorization: Bearer …` or `X-API-Key`.
+
 ### Example: publish a note
 
 ```bash
 curl -s http://127.0.0.1:8787/api/notes \
+  -H 'authorization: Bearer dev-local-key' \
   -H 'content-type: text/markdown' \
   --data-binary @- <<'MD'
 ---
@@ -82,6 +89,7 @@ MD
 
 ```bash
 curl -s http://127.0.0.1:8787/api/links \
+  -H 'authorization: Bearer dev-local-key' \
   -H 'content-type: application/json' \
   -d '{"url":"https://example.com","tags":["reading"]}'
 ```
@@ -89,7 +97,8 @@ curl -s http://127.0.0.1:8787/api/links \
 ### MCP
 
 ```bash
-claude mcp add demo-mcp --url http://127.0.0.1:8787/mcp
+claude mcp add demo-mcp --transport http http://127.0.0.1:8787/mcp \
+  --header "Authorization: Bearer dev-local-key"
 ```
 
 `POST /mcp` JSON-RPC: `initialize`, `tools/list`, `tools/call`.

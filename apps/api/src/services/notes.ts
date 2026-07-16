@@ -1,4 +1,5 @@
 import {
+  clampListLimit,
   extractNoteLinks,
   parseOkfDocument,
   slugifyTitle,
@@ -28,7 +29,7 @@ export async function listNotes(
   db: D1Database,
   opts: { tag?: string; type?: string; limit?: number } = {},
 ) {
-  const limit = opts.limit ?? 50;
+  const limit = clampListLimit(opts.limit);
   let sql = `SELECT n.* FROM notes n`;
   const binds: unknown[] = [];
   const where: string[] = [];
@@ -234,6 +235,11 @@ export async function createEdge(
 ) {
   const from = await db.prepare("SELECT id FROM notes WHERE id = ?").bind(fromId).first();
   if (!from) return { ok: false as const, error: "from note not found", status: 404 };
+  // The target must exist too: edges.to_id has no FK, so an unchecked toId
+  // inserts a dangling edge that getNote then surfaces. Matches the body-link
+  // path in writeNote, which only links to existing notes.
+  const to = await db.prepare("SELECT id FROM notes WHERE id = ?").bind(toId).first();
+  if (!to) return { ok: false as const, error: "to note not found", status: 404 };
   await db
     .prepare(
       "INSERT OR IGNORE INTO edges (from_id, to_id, kind) VALUES (?, ?, ?)",

@@ -38,7 +38,10 @@ export function HomePage() {
       </form>
 
       {search.isFetching && <p className="meta">searching…</p>}
-      {search.data && (
+      {search.isError && (
+        <p className="err">{(search.error as Error).message}</p>
+      )}
+      {search.data && !search.isError && (
         <div className="grid">
           <p className="meta">
             {search.data.count ?? search.data.results?.length} hits

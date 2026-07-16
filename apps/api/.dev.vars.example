@@ -1,0 +1,8 @@
+# Local dev secrets for the Worker (wrangler reads apps/api/.dev.vars).
+# Copy to .dev.vars — that file is gitignored and must never be committed.
+#
+#   cp apps/api/.dev.vars.example apps/api/.dev.vars
+#
+# Without API_KEY set, every /api/* and /mcp call returns 503 auth_not_configured.
+# In production this is a Worker secret: wrangler secret put API_KEY
+API_KEY=dev-local-key

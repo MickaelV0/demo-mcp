@@ -1,5 +1,9 @@
 import { Hono } from "hono";
-import { ContributeSummarySchema, CreateLinkSchema } from "@demo-mcp/shared";
+import {
+  ContributeSummarySchema,
+  CreateLinkSchema,
+  ListQuerySchema,
+} from "@demo-mcp/shared";
 import type { Env, Variables } from "../env";
 import { rateLimit } from "../middleware/rate-limit";
 import {
@@ -13,12 +17,17 @@ export const linksRoutes = new Hono<{ Bindings: Env; Variables: Variables }>();
 
 linksRoutes.get("/", async (c) => {
   const needs = c.req.query("needs_summary");
-  const tag = c.req.query("tag");
-  const limit = Number(c.req.query("limit") || 50);
+  const parsed = ListQuerySchema.safeParse({
+    tag: c.req.query("tag"),
+    limit: c.req.query("limit"),
+  });
+  if (!parsed.success) {
+    return c.json({ error: "validation", details: parsed.error.flatten() }, 400);
+  }
   const links = await listLinks(c.env.DB, {
     needs_summary: needs === "1" || needs === "true",
-    tag,
-    limit,
+    tag: parsed.data.tag,
+    limit: parsed.data.limit,
   });
   return c.json({ links });
 });

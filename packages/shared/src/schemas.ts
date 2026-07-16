@@ -40,6 +40,32 @@ export const SearchQuerySchema = z.object({
   tag: z.string().optional(),
 });
 
+export const LIST_LIMIT = { min: 1, max: 100, default: 50 } as const;
+
+export const ListQuerySchema = z.object({
+  limit: z.coerce
+    .number()
+    .int()
+    .min(LIST_LIMIT.min)
+    .max(LIST_LIMIT.max)
+    .optional()
+    .default(LIST_LIMIT.default),
+  type: z.string().optional(),
+  tag: z.string().optional(),
+});
+
+/**
+ * Clamp an untrusted limit to a safe bound.
+ * Services must not trust callers: `?? default` does not catch NaN, and a
+ * negative value means "no limit" to SQLite. Route schemas reject garbage with
+ * a 400; this is the last line of defence for non-HTTP callers (e.g. MCP).
+ */
+export function clampListLimit(value: unknown): number {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return LIST_LIMIT.default;
+  return Math.min(Math.max(Math.trunc(n), LIST_LIMIT.min), LIST_LIMIT.max);
+}
+
 export type NoteRecord = {
   id: string;
   type: string;

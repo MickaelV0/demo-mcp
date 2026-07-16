@@ -1,0 +1,11 @@
+-- demo-mcp schema v2 — track how many vector chunks a note last wrote.
+--
+-- Why: embedNote deletes stale vectors by regenerating ids for the CURRENT
+-- chunk count. When a note shrinks (N chunks -> M, M < N), vectors
+-- note:<id>:M .. note:<id>:N-1 are never deleted and keep matching in vector
+-- search, returning stale content. Persisting the previous count lets the
+-- re-embed delete the full old id range before upserting the new one.
+--
+-- 0 is the correct backfill default: notes embedded before this migration get
+-- their orphans cleaned on their next write, once the real count is recorded.
+ALTER TABLE notes ADD COLUMN chunk_count INTEGER NOT NULL DEFAULT 0;

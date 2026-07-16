@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { CreateEdgeSchema } from "@demo-mcp/shared";
+import { CreateEdgeSchema, ListQuerySchema } from "@demo-mcp/shared";
 import type { Env, Variables } from "../env";
 import { rateLimit } from "../middleware/rate-limit";
 import {
@@ -13,10 +13,19 @@ import {
 export const notesRoutes = new Hono<{ Bindings: Env; Variables: Variables }>();
 
 notesRoutes.get("/", async (c) => {
-  const tag = c.req.query("tag");
-  const type = c.req.query("type");
-  const limit = Number(c.req.query("limit") || 50);
-  const notes = await listNotes(c.env.DB, { tag, type, limit });
+  const parsed = ListQuerySchema.safeParse({
+    tag: c.req.query("tag"),
+    type: c.req.query("type"),
+    limit: c.req.query("limit"),
+  });
+  if (!parsed.success) {
+    return c.json({ error: "validation", details: parsed.error.flatten() }, 400);
+  }
+  const notes = await listNotes(c.env.DB, {
+    tag: parsed.data.tag,
+    type: parsed.data.type,
+    limit: parsed.data.limit,
+  });
   return c.json({ notes });
 });
 
