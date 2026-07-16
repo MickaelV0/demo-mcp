@@ -1,9 +1,10 @@
 {
   "mcpServers": {
     "demo-mcp": {
+      "type": "http",
       "url": "https://demo-mcp.roxabi.dev/mcp",
       "headers": {
-        "Authorization": "Bearer ${DEMO_MCP_API_KEY}"
+        "Authorization": "Bearer ${user_config.api_key}"
       }
     }
   }

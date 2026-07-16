@@ -1,0 +1,21 @@
+{
+  "name": "demo-mcp",
+  "owner": {
+    "name": "MickaelV0",
+    "url": "https://github.com/MickaelV0"
+  },
+  "metadata": {
+    "description": "Marketplace for demo-mcp — private shared memory (OKF + links) plugin for Claude Code"
+  },
+  "plugins": [
+    {
+      "name": "demo-mcp",
+      "description": "Shared memory for Claude: remote MCP + skills (OKF notes, links, human summaries).",
+      "version": "0.2.0",
+      "source": "./plugins/demo-mcp",
+      "category": "productivity",
+      "homepage": "https://demo-mcp.roxabi.dev",
+      "keywords": ["mcp", "memory", "okf", "second-brain"]
+    }
+  ]
+}

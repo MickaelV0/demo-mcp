@@ -34,13 +34,14 @@ type JsonRpcReq = {
 const TOOLS = [
   {
     name: "memory_search",
-    description: "Hybrid search over shared OKF notes and link summaries",
+    description:
+      "Hybrid search over shared memory: OKF notes + link summaries. Prefer this for recall. Rate limit does not apply to reads.",
     inputSchema: {
       type: "object",
       properties: {
         q: { type: "string" },
         limit: { type: "number" },
-        type: { type: "string" },
+        type: { type: "string", description: "OKF type filter" },
         tag: { type: "string" },
       },
       required: ["q"],
@@ -48,7 +49,7 @@ const TOOLS = [
   },
   {
     name: "memory_list_notes",
-    description: "List OKF notes (optional type/tag filters)",
+    description: "List OKF notes (optional type/tag). Browse when not searching.",
     inputSchema: {
       type: "object",
       properties: {
@@ -60,7 +61,7 @@ const TOOLS = [
   },
   {
     name: "memory_get_note",
-    description: "Get one note by id (includes edges)",
+    description: "Get one note by id including tags and graph edges.",
     inputSchema: {
       type: "object",
       properties: { id: { type: "string" } },
@@ -70,7 +71,7 @@ const TOOLS = [
   {
     name: "memory_add_note",
     description:
-      "Add an OKF markdown note (YAML frontmatter with required `type` field)",
+      "Add an OKF markdown note. Body must start with YAML frontmatter; `type` is required. Optional: title, description, resource, tags, timestamp. Rate limit: 3 adds/min/IP.",
     inputSchema: {
       type: "object",
       properties: { markdown: { type: "string" } },
@@ -79,7 +80,8 @@ const TOOLS = [
   },
   {
     name: "memory_update_note",
-    description: "Replace a note with a full OKF markdown document",
+    description:
+      "Replace a note with a full OKF markdown document (same frontmatter rules). Rate limit: 3 mods/min/IP.",
     inputSchema: {
       type: "object",
       properties: {
@@ -91,7 +93,7 @@ const TOOLS = [
   },
   {
     name: "memory_link_notes",
-    description: "Create an edge between two notes",
+    description: "Create a graph edge between two notes. Rate limit: 3 adds/min/IP.",
     inputSchema: {
       type: "object",
       properties: {
@@ -108,7 +110,7 @@ const TOOLS = [
   {
     name: "memory_add_link",
     description:
-      "Share a URL. Summary is optional and human-provided only (never auto-generated).",
+      "Share an http(s) URL. Summary is optional and MUST be human-provided only — never invent a summary. Omit summary to leave needs_summary for others. Rate limit: 3 adds/min/IP.",
     inputSchema: {
       type: "object",
       properties: {
@@ -123,7 +125,7 @@ const TOOLS = [
   {
     name: "memory_list_links",
     description:
-      "List shared links. Set needs_summary=true to find URLs awaiting a human summary.",
+      "List shared links. Set needs_summary=true for the human contribution queue (links without summary).",
     inputSchema: {
       type: "object",
       properties: {
@@ -135,7 +137,8 @@ const TOOLS = [
   },
   {
     name: "memory_contribute_summary",
-    description: "Contribute a human summary for a link that has none",
+    description:
+      "Attach a human-written summary to a link that has none. Do not use model-only text without user approval. Rate limit: 3 mods/min/IP.",
     inputSchema: {
       type: "object",
       properties: {
@@ -147,7 +150,7 @@ const TOOLS = [
   },
   {
     name: "memory_list_tags",
-    description: "List all tags with counts",
+    description: "List all tags with note/link counts.",
     inputSchema: { type: "object", properties: {} },
   },
 ] as const;

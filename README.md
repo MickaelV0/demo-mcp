@@ -17,10 +17,30 @@ Notes are vectorized (when Workers AI + Vectorize are bound). Links are vectoriz
 ## Monorepo
 
 ```
-apps/api   Hono Worker — REST + MCP + D1 + (optional) Vectorize/AI
-apps/web   TanStack Router + React Query — public UI R/W
-packages/shared  OKF parser/validator + Zod schemas
+apps/api          Hono Worker — REST + MCP + D1 + (optional) Vectorize/AI
+apps/web          TanStack Router + React Query — private UI R/W
+packages/shared   OKF parser/validator + Zod schemas
+plugins/demo-mcp  Claude Code plugin (MCP + skills)
+.claude-plugin/   Marketplace manifest (install from this repo)
 ```
+
+## Claude Code plugin
+
+MCP alone = tools. **Plugin = MCP + skills** (when/how to use OKF, no auto-summaries, rate limits).
+
+```bash
+claude plugin marketplace add MickaelV0/demo-mcp
+claude plugin install demo-mcp@demo-mcp
+# prompts for API key (sensitive userConfig)
+```
+
+Local:
+
+```bash
+claude --plugin-dir ./plugins/demo-mcp
+```
+
+See [`plugins/demo-mcp/README.md`](plugins/demo-mcp/README.md).
 
 ## Quick start
 

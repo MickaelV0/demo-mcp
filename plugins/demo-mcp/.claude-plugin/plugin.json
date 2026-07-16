@@ -1,0 +1,30 @@
+{
+  "name": "demo-mcp",
+  "displayName": "demo-mcp shared memory",
+  "version": "0.2.0",
+  "description": "Private shared memory for Claude — OKF markdown notes + links, via remote MCP. Skills teach when/how to search, add notes, share links, and contribute human summaries.",
+  "author": {
+    "name": "MickaelV0",
+    "url": "https://github.com/MickaelV0"
+  },
+  "homepage": "https://demo-mcp.roxabi.dev",
+  "repository": "https://github.com/MickaelV0/demo-mcp",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "memory",
+    "okf",
+    "knowledge",
+    "second-brain",
+    "shared-memory"
+  ],
+  "userConfig": {
+    "api_key": {
+      "type": "string",
+      "title": "demo-mcp API key",
+      "description": "Shared API key for https://demo-mcp.roxabi.dev (Authorization Bearer). Sensitive — stored in secure storage, not settings.json.",
+      "sensitive": true,
+      "required": true
+    }
+  }
+}
