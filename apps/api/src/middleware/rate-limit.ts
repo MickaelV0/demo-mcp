@@ -1,4 +1,5 @@
-import type { Context, Next } from "hono";
+import type { Context } from "hono";
+import { createMiddleware } from "hono/factory";
 import { RATE_LIMIT } from "@demo-mcp/shared";
 import type { Env, Variables } from "../env";
 
@@ -55,8 +56,14 @@ export async function checkRateLimit(
   return { ok: true, remaining: limit - row.count - 1 };
 }
 
+/**
+ * Built with createMiddleware, not a bare async fn: a handwritten
+ * `(c: Context<...>, next) => …` carries no path generic, so Hono cannot thread
+ * `/:id` through it and every handler behind this middleware degrades
+ * `c.req.param("id")` to `string | undefined`.
+ */
 export function rateLimit(bucket: RateBucket) {
-  return async (c: Context<{ Bindings: Env; Variables: Variables }>, next: Next) => {
+  return createMiddleware<{ Bindings: Env; Variables: Variables }>(async (c, next) => {
     const ip = c.get("clientIp") || "unknown";
     const result = await checkRateLimit(c.env.DB, ip, bucket);
     if (!result.ok) {
@@ -75,7 +82,7 @@ export function rateLimit(bucket: RateBucket) {
     c.header("X-RateLimit-Remaining", String(result.remaining));
     c.header("X-RateLimit-Bucket", bucket);
     await next();
-  };
+  });
 }
 
 export function clientIpFromRequest(c: Context): string {
