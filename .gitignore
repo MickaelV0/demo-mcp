@@ -2,6 +2,10 @@ node_modules/
 dist/
 .wrangler/
 .dev.vars
+# Wrangler v4 also reads per-env secret files (.dev.vars.production, …)
+.dev.vars.*
+# …but the template carries no secret and must stay committed.
+!.dev.vars.example
 *.local
 .DS_Store
 # Never commit secrets or local env files
