@@ -1,0 +1,64 @@
+# .claude/stack.yml — dev-core stack configuration
+# COMMIT this file — it declares project stack conventions. No secrets here.
+#
+# Values below are the repo's actual stack, verified against the source — not
+# template defaults. Keys whose tooling does not exist here (lint, formatter,
+# build orchestrator, e2e, docs) are deliberately absent rather than filled with
+# plausible-looking commands that would fail when an agent runs them.
+
+schema_version: "1.0"
+
+runtime: bun
+package_manager: bun
+
+backend:
+  framework: hono                 # Hono on Cloudflare Workers (wrangler)
+  orm: none                       # raw D1 prepared statements, no ORM
+  path: apps/api
+
+frontend:
+  framework: vite                 # Vite SPA + TanStack Router + React Query (NOT tanstack-start/SSR)
+  path: apps/web
+  # no shared UI package in this repo
+
+shared:
+  types: packages/shared          # OKF parser/validator + Zod schemas
+
+build:
+  orchestrator: none              # bun workspaces + `--filter`, no turbo/nx
+  formatter: none                 # no biome/eslint/prettier config in repo
+  formatter_fix_cmd: ""           # empty = formatting gate disabled
+
+testing:
+  unit: bun                       # bun:test (packages/shared only; apps/api has no tests yet)
+  e2e: none
+
+hooks:
+  tool: none                      # no lefthook.yml here; core.hooksPath is a global, repo-external setup
+
+lsp:
+  enabled: true
+
+deploy:
+  platform: cloudflare            # Workers + D1 (+ optional Vectorize/AI), single origin demo-mcp.roxabi.dev
+  secrets_cmd: "bunx wrangler secret put"
+
+# Commands agents may run. Only commands that actually exist are listed:
+# there is no `lint` and no root-level `dev`/`build` script in this repo.
+commands:
+  dev: bun run dev:api            # API on :8787 (serves SPA assets); `bun run dev:web` for the Vite dev server
+  build: bun --filter @demo-mcp/web build
+  test: bun run test
+  typecheck: bun run typecheck
+  install: bun install
+  db_migrate_local: bun run db:migrate:local
+
+artifacts:
+  analyses: artifacts/analyses
+  specs: artifacts/specs
+  frames: artifacts/frames
+  plans: artifacts/plans
+
+# `standards:` intentionally omitted — this repo has no docs/ tree, and pointing
+# agents at files that do not exist is worse than pointing them at nothing.
+# Run /env-setup again (or /seed-docs) if a docs/ tree is added later.
